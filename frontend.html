@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Soil Score™ App</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #111;
+            min-height: 100vh;
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* padding: 24px 16px 40px; */
+        }
+
+        .app-title {
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .app-sub {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .screen-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+            max-width: 420px;
+        }
+
+        .snav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .snav-btn:hover {
+            background: rgba(45, 122, 58, 0.4);
+            border-color: #2d7a3a;
+            color: white;
+        }
+
+        .snav-btn.active {
+            background: #2d7a3a;
+            border-color: #2d7a3a;
+            color: white;
+        }
+
+        .phone {
+            width: 390px;
+            max-width: 100%;
+            background: #fff;
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), 0 0 0 2px #333;
+            min-height: 820px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* STATUS BAR */
+        .status-bar {
+            padding: 14px 22px 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* BOTTOM NAV */
+        .nav-bar {
+            display: flex;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 8px 0 20px;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            color: #bbb;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 4px 0;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: #2d7a3a;
+        }
+
+        .nav-icon {
+            font-size: 21px;
+        }
+
+        .nav-center-btn {
+            width: 34px;
+            height: 34px;
+            background: #2d7a3a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: -2px;
+        }
+
+        /* BUTTONS */
+        .btn-green {
+            background: #2d7a3a;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn-green:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 14px;
+            padding: 14px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+
+        /* ====== SCREEN 1: ONBOARDING ====== */
+        #s-onboarding {
+            background: linear-gradient(170deg, #0d2b14 0%, #1a5c28 40%, #2d9a3e 75%, #5dc75f 100%);
+        }
+
+        .onb-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .onb-plant {
+            font-size: 90px;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        .onb-h1 {
+            font-family: 'DM Serif Display';
+            font-size: 38px;
+            color: white;
+            line-height: 1.1;
+            margin-bottom: 14px;
+        }
+
+        .onb-p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 36px;
+        }
+
+        .onb-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 7px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 48px;
+        }
+
+        .onb-cta {
+            padding: 0 28px 48px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .onb-cta .btn-green {
+            background: white;
+            color: #2d7a3a;
+        }
+
+        /* ====== SCREEN 2: ROLE ====== */
+        #s-role {
+            background: #f6f8f3;
+        }
+
+        .role-header {
+            padding: 56px 24px 20px;
+        }
+
+        .role-h2 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .role-p {
+            font-size: 14px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        .role-list {
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s;
+        }
+
+        .role-card.sel {
+            border-color: #2d7a3a;
+            background: #f0faf2;
+        }
+
+        .role-emoji-wrap {
+            width: 46px;
+            height: 46px;
+            background: #edf7ee;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .role-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .role-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .lang-wrap {
+            padding: 24px 20px 0;
+        }
+
+        .lang-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        .lang-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .lang-btn {
+            padding: 8px 18px;
+            border-radius: 22px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.sel {
+            border-color: #2d7a3a;
+            background: #f0faf2;
+            color: #2d7a3a;
+            font-weight: 700;
+        }
+
+        .role-cta {
+            padding: 24px 20px;
+        }
+
+        /* ====== SCREEN 3: HOME ====== */
+        #s-home {
+            background: #f2f4ef;
+        }
+
+        .home-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .home-top {
+            background: #2d7a3a;
+            padding: 50px 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .home-loc-line {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+        }
+
+        .home-loc-name {
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .home-icons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .home-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .score-widget {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 22px;
+            padding: 18px 20px;
+            margin: -22px 16px 0;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .score-tab-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .score-tab {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .score-tab.active {
+            background: white;
+            color: #2d7a3a;
+            border-color: white;
+        }
+
+        .score-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .score-donut {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-donut svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg);
+        }
+
+        .score-num {
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            z-index: 1;
+        }
+
+        .score-right {
+            color: white;
+        }
+
+        .score-out {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .score-status {
+            font-size: 13px;
+            font-weight: 700;
+            color: #a8f0b8;
+            margin-top: 4px;
+        }
+
+        .score-caption {
+            font-size: 11px;
+            opacity: 0.65;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .tip-strip {
+            background: white;
+            border-radius: 14px;
+            margin: 10px 16px 0;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .tip-strip span {
+            flex: 1;
+            font-size: 13px;
+            color: #444;
+            line-height: 1.4;
+        }
+
+        .tip-strip b {
+            color: #2d7a3a;
+        }
+
+        .section-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 16px 10px;
+        }
+
+        .section-h {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .section-link {
+            font-size: 13px;
+            color: #2d7a3a;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .qa-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 0 16px;
+        }
+
+        .qa-item {
+            background: white;
+            border-radius: 14px;
+            padding: 14px 6px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .qa-item:active {
+            transform: scale(0.95);
+        }
+
+        .qa-icon {
+            font-size: 22px;
+        }
+
+        .qa-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #555;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .progress-strip {
+            background: white;
+            border-radius: 14px;
+            margin: 0 16px;
+            padding: 14px 16px;
+            display: flex;
+            gap: 0;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .prog-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prog-divider {
+            width: 1px;
+            height: 36px;
+            background: #f0f0f0;
+        }
+
+        .prog-label {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .prog-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-top: 1px;
+        }
+
+        .home-spacer {
+            height: 16px;
+        }
+
+        /* ====== SCREEN 4: SCAN ====== */
+        #s-scan {
+            background: #111;
+        }
+
+        .scan-hdr {
+            padding: 50px 20px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .back-circle {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            border: none;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .scan-title-block {
+            color: white;
+        }
+
+        .scan-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .scan-sub {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .viewfinder-wrap {
+            margin: 0 24px;
+        }
+
+        .viewfinder {
+            aspect-ratio: 1;
+            background: #1e1e1e;
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vf-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-color: #2d7a3a;
+            border-style: solid;
+        }
+
+        .vf-corner.tl {
+            top: 18px;
+            left: 18px;
+            border-width: 3px 0 0 3px;
+            border-radius: 5px 0 0 0;
+        }
+
+        .vf-corner.tr {
+            top: 18px;
+            right: 18px;
+            border-width: 3px 3px 0 0;
+            border-radius: 0 5px 0 0;
+        }
+
+        .vf-corner.bl {
+            bottom: 18px;
+            left: 18px;
+            border-width: 0 0 3px 3px;
+            border-radius: 0 0 0 5px;
+        }
+
+        .vf-corner.br {
+            bottom: 18px;
+            right: 18px;
+            border-width: 0 3px 3px 0;
+            border-radius: 0 0 5px 0;
+        }
+
+        .scan-line {
+            position: absolute;
+            height: 2px;
+            left: 18px;
+            right: 18px;
+            background: linear-gradient(90deg, transparent, #2d7a3a, transparent);
+            animation: scan 2s ease-in-out infinite;
+        }
+
+        @keyframes scan {
+
+            0%,
+            100% {
+                top: 18%
+            }
+
+            50% {
+                top: 78%
+            }
+        }
+
+        .product-pill {
+            background: #1e1e1e;
+            border-radius: 16px;
+            margin: 14px 24px 0;
+            padding: 14px 16px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .product-pill-name {
+            color: #a8f0b8;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .product-pill-sub {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .tell-card {
+            background: #1e1e1e;
+            border-radius: 16px;
+            margin: 12px 24px 0;
+            padding: 16px;
+        }
+
+        .tell-title {
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .tell-fields {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tell-field {
+            flex: 1;
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .tell-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 4px;
+        }
+
+        .tell-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .scan-cta {
+            padding: 16px 24px 32px;
+            margin-top: auto;
+        }
+
+        /* ====== SCREEN 5: SCORE DETAILS ====== */
+        #s-score {
+            background: #f2f4ef;
+        }
+
+        .score-detail-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .score-detail-hdr {
+            background: white;
+            padding: 50px 20px 24px;
+        }
+
+        .back-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .back-row span {
+            color: #555;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .back-row h2 {
+            flex: 1;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .gauge-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .gauge-ring {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-ring svg {
+            position: absolute;
+        }
+
+        .gauge-inner {
+            z-index: 1;
+            text-align: center;
+        }
+
+        .gauge-n {
+            font-size: 52px;
+            font-weight: 900;
+            color: #1a1a1a;
+            line-height: 1;
+        }
+
+        .gauge-d {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .gauge-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .g-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2d7a3a;
+        }
+
+        .g-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2d7a3a;
+        }
+
+        .g-date {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .breakdown-card {
+            background: white;
+            border-radius: 20px;
+            margin: 12px 16px 0;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .bd-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .bd-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .bd-link {
+            font-size: 13px;
+            color: #2d7a3a;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .bd-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .bd-row:last-child {
+            border-bottom: none;
+        }
+
+        .bd-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .bd-name {
+            font-size: 14px;
+            color: #555;
+            width: 110px;
+        }
+
+        .bd-bar {
+            flex: 1;
+            height: 7px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bd-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        .bd-val {
+            font-size: 13px;
+            font-weight: 800;
+            width: 44px;
+            text-align: right;
+        }
+
+        .ai-box {
+            background: #edf7ef;
+            border: 1px solid #c3e6c9;
+            border-radius: 16px;
+            margin: 12px 16px;
+            padding: 16px;
+        }
+
+        .ai-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #2d7a3a;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .ai-text {
+            font-size: 14px;
+            color: #2a2a2a;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+
+        .score-spacer {
+            height: 20px;
+        }
+
+        /* ====== SCREEN 6: LEADERBOARD ====== */
+        #s-leaderboard {
+            background: #f2f4ef;
+        }
+
+        .lb-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .lb-hdr {
+            background: white;
+            padding: 50px 20px 16px;
+        }
+
+        .lb-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .lb-h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .lb-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .lb-tab {
+            padding: 6px 16px;
+            border-radius: 22px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f0f0f0;
+            color: #777;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .lb-tab.active {
+            background: #2d7a3a;
+            color: white;
+        }
+
+        .lb-sub {
+            font-size: 13px;
+            color: #aaa;
+            font-weight: 500;
+            padding: 12px 20px 0;
+        }
+
+        .podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 14px;
+            padding: 20px;
+        }
+
+        .podium-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pod-avatar {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: white;
+            position: relative;
+        }
+
+        .pod-crown {
+            position: absolute;
+            top: -13px;
+            font-size: 17px;
+        }
+
+        .pod-block {
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            color: white;
+        }
+
+        .pod-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-align: center;
+        }
+
+        .pod-score {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .lb-list {
+            padding: 0 14px 8px;
+        }
+
+        .lb-row {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .lb-row.me {
+            background: #edf7ef;
+            border: 1.5px solid #2d7a3a;
+        }
+
+        .lb-rank {
+            font-size: 13px;
+            font-weight: 800;
+            color: #bbb;
+            width: 22px;
+        }
+
+        .lb-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .lb-bar-wrap {
+            flex: 1;
+            height: 5px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .lb-bar-fill {
+            height: 100%;
+            background: #2d7a3a;
+            border-radius: 3px;
+        }
+
+        .lb-pts {
+            font-size: 14px;
+            font-weight: 800;
+            color: #2d7a3a;
+            width: 28px;
+            text-align: right;
+        }
+
+        .lb-cta {
+            background: #2d7a3a;
+            margin: 4px 14px 14px;
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lb-cta-text {
+            color: white;
+            font-size: 13px;
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* ====== SCREEN 7: REWARDS ====== */
+        #s-rewards {
+            background: #f2f4ef;
+        }
+
+        .rewards-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .rewards-hdr {
+            background: white;
+            padding: 50px 20px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rewards-h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .pts-hero {
+            background: linear-gradient(135deg, #1a5c28 0%, #2d9a3e 100%);
+            border-radius: 18px;
+            margin: 12px 16px;
+            padding: 20px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pts-label {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pts-val {
+            color: white;
+            font-size: 42px;
+            font-weight: 900;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+        }
+
+        .rwd-card {
+            background: white;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .rwd-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+        }
+
+        .rwd-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .rwd-pts {
+            font-size: 12px;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .how-card {
+            background: white;
+            border-radius: 16px;
+            margin: 12px 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .how-h {
+            font-size: 15px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+        }
+
+        .how-row {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .how-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .how-icon-wrap {
+            width: 46px;
+            height: 46px;
+            background: #edf7ee;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .how-label {
+            font-size: 11px;
+            color: #777;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .how-pts {
+            font-size: 13px;
+            font-weight: 800;
+            color: #2d7a3a;
+        }
+
+        .rewards-spacer {
+            height: 16px;
+        }
+
+        /* ====== SCREEN 8: PROGRESS ====== */
+        #s-progress {
+            background: #f2f4ef;
+        }
+
+        .prog-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .prog-hdr {
+            background: white;
+            padding: 50px 20px 20px;
+        }
+
+        .prog-tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .prog-tab {
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .prog-tab.active {
+            background: #2d7a3a;
+            color: white;
+        }
+
+        .prog-tab.inactive {
+            background: #f0f0f0;
+            color: #999;
+        }
+
+        .time-filters {
+            display: flex;
+            gap: 6px;
+            padding: 12px 16px;
+        }
+
+        .tf {
+            padding: 5px 11px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tf.active {
+            background: #2d7a3a;
+            color: white;
+        }
+
+        .tf.inactive {
+            background: #f0f0f0;
+            color: #aaa;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 18px;
+            margin: 0 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .milestone-card {
+            background: white;
+            border-radius: 18px;
+            margin: 12px 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .ms-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .ms-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .ms-count {
+            font-size: 13px;
+            color: #2d7a3a;
+            font-weight: 700;
+        }
+
+        .ms-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .ms-row:last-child {
+            border-bottom: none;
+        }
+
+        .ms-check {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .ms-check.done {
+            background: #2d7a3a;
+            color: white;
+        }
+
+        .ms-check.todo {
+            background: #f0f0f0;
+            color: #ccc;
+        }
+
+        .ms-info {
+            flex: 1;
+        }
+
+        .ms-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .ms-name.dim {
+            color: #ccc;
+        }
+
+        .ms-when {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 2px;
+        }
+
+        /* ====== SCREEN 9: DRONE ====== */
+        #s-drone {
+            background: #f2f4ef;
+        }
+
+        .drone-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .drone-map-wrap {
+            height: 210px;
+            position: relative;
+            overflow: hidden;
+            background: #2a5c35;
+        }
+
+        .drone-map-wrap svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .field-tag {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(0, 0, 0, 0.55);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 22px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .drone-body {
+            background: white;
+            border-radius: 24px 24px 0 0;
+            margin-top: -18px;
+            position: relative;
+            z-index: 2;
+            padding: 22px 20px;
+            flex: 1;
+        }
+
+        .drone-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .drone-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .drone-change {
+            font-size: 13px;
+            color: #2d7a3a;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .product-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            background: #f5f7f2;
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 18px;
+        }
+
+        .product-row-info .prod-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .product-row-info .prod-amt {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .dt-label-sm {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .dt-fields {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .dt-box {
+            flex: 1;
+            background: #f5f7f2;
+            border-radius: 13px;
+            padding: 13px;
+        }
+
+        .dt-lbl {
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+
+        .dt-v {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .confirm-note {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        /* ====== SCREEN 10: PROFILE ====== */
+        #s-profile {
+            background: #f2f4ef;
+        }
+
+        .profile-scroll {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .profile-hdr {
+            background: white;
+            padding: 50px 20px 24px;
+        }
+
+        .profile-top-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .profile-main {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .profile-av {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #2d7a3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 21px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .profile-loc {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .profile-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #edf7ef;
+            color: #2d7a3a;
+            border-radius: 22px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .stat-box {
+            background: #f5f7f2;
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .stat-n {
+            font-size: 22px;
+            font-weight: 900;
+            color: #1a1a1a;
+        }
+
+        .stat-l {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 18px;
+            margin: 12px 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .menu-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 16px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+
+        .menu-row:last-child {
+            border-bottom: none;
+        }
+
+        .menu-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .menu-lbl {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .menu-arr {
+            color: #ddd;
+            font-size: 17px;
+        }
+
+        .profile-spacer {
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- <div class="app-title">🌿 Soil Score™</div>
+    <div class="app-sub">Gamify Soil Health. Grow Better. Earn Rewards.</div> -->
+
+    <!-- <div class="screen-nav">
+        <button class="snav-btn active" onclick="go('onboarding')">1. Onboarding</button>
+        <button class="snav-btn" onclick="go('role')">2. Role</button>
+        <button class="snav-btn" onclick="go('home')">3. Home</button>
+        <button class="snav-btn" onclick="go('scan')">4. Scan</button>
+        <button class="snav-btn" onclick="go('score')">5. Score</button>
+        <button class="snav-btn" onclick="go('leaderboard')">6. Leaderboard</button>
+        <button class="snav-btn" onclick="go('rewards')">7. Rewards</button>
+        <button class="snav-btn" onclick="go('progress')">8. Progress</button>
+        <button class="snav-btn" onclick="go('drone')">9. Drone</button>
+        <button class="snav-btn" onclick="go('profile')">10. Profile</button>
+    </div> -->
+
+    <div class="phone">
+
+        <!-- ===== 1. ONBOARDING ===== -->
+        <div class="screen active" id="s-onboarding">
+            <div
+                style="background:linear-gradient(170deg,#0d2b14,#1a5c28 40%,#2d9a3e 75%,#5dc75f);flex:1;display:flex;flex-direction:column;">
+                <div class="onb-body">
+                    <div class="onb-plant">🌱</div>
+                    <h1 class="onb-h1">Upgrade Your Soil.<br>Earn While You Grow.</h1>
+                    <p class="onb-p">Smart biofertilizers.<br>Healthier soil. Higher income.</p>
+                    <div class="onb-badge">🌍 Made for Farmers. Built for the Future.</div>
+                </div>
+                <div class="onb-cta">
+                    <button class="btn-green" onclick="go('role')">Get Started</button>
+                    <button class="btn-ghost">Log In</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 2. ROLE ===== -->
+        <div class="screen" id="s-role">
+            <div style="background:#f6f8f3;flex:1;display:flex;flex-direction:column;">
+                <div class="status-bar" style="color:#1a1a1a;">
+                    <span>9:41</span><span>📶🔋</span>
+                </div>
+                <div style="display:flex;justify-content:flex-end;padding:0 20px 8px;">
+                    <span style="color:#2d7a3a;font-size:14px;font-weight:700;cursor:pointer;">Skip</span>
+                </div>
+                <div class="role-header">
+                    <h2 class="role-h2">I am a</h2>
+                    <p class="role-p">Choose your role to get started</p>
+                </div>
+                <div class="role-list">
+                    <div class="role-card sel" id="rc-farmer" onclick="selRole('farmer')">
+                        <div class="role-emoji-wrap">🧑‍🌾</div>
+                        <div>
+                            <div class="role-name">Farmer</div>
+                            <div class="role-desc">I grow crops</div>
+                        </div>
+                    </div>
+                    <div class="role-card" id="rc-agri" onclick="selRole('agri')">
+                        <div class="role-emoji-wrap">🏢</div>
+                        <div>
+                            <div class="role-name">Agri Entrepreneur</div>
+                            <div class="role-desc">I manage agri business</div>
+                        </div>
+                    </div>
+                    <div class="role-card" id="rc-dealer" onclick="selRole('dealer')">
+                        <div class="role-emoji-wrap">🏪</div>
+                        <div>
+                            <div class="role-name">Dealer</div>
+                            <div class="role-desc">I sell agri inputs</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lang-wrap">
+                    <div class="lang-label">Select Language</div>
+                    <div class="lang-row">
+                        <button class="lang-btn sel" onclick="selLang(this)">English</button>
+                        <button class="lang-btn" onclick="selLang(this)">हिंदी</button>
+                        <button class="lang-btn" onclick="selLang(this)">ଓଡ଼ିଆ</button>
+                    </div>
+                </div>
+                <div class="role-cta">
+                    <button class="btn-green" onclick="go('home')">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 3. HOME ===== -->
+        <div class="screen" id="s-home">
+            <div class="home-scroll">
+                <div class="home-top">
+                    <div>
+                        <div class="home-loc-line">📍 Jajpur, Odisha ↓</div>
+                    </div>
+                    <div class="home-icons">
+                        <span style="color:white;font-size:22px;">🔔</span>
+                        <div class="home-avatar">👤</div>
+                    </div>
+                </div>
+                <div style="background:#2d7a3a;padding-bottom:28px;">
+                    <div class="score-widget">
+                        <div class="score-tab-row">
+                            <div class="score-tab active">Your Safire</div>
+                            <div class="score-tab">Your Soil Score</div>
+                        </div>
+                        <div class="score-row">
+                            <div class="score-donut">
+                                <svg width="76" height="76" viewBox="0 0 76 76">
+                                    <circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,0.18)"
+                                        stroke-width="7" />
+                                    <circle cx="38" cy="38" r="32" fill="none" stroke="#a8f0b8" stroke-width="7"
+                                        stroke-dasharray="143 58" stroke-linecap="round" />
+                                </svg>
+                                <span class="score-num">72</span>
+                            </div>
+                            <div class="score-right">
+                                <div class="score-out">/100</div>
+                                <div class="score-status">🌿 Improving</div>
+                                <div class="score-caption">Keep going! Your soil<br>is getting healthier.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tip-strip">
+                    <span style="font-size:20px;">💡</span>
+                    <span>Tip: Add <b>2kg biofertilizer</b> to boost your score by <b>+8</b></span>
+                    <span style="color:#2d7a3a;font-size:20px;">›</span>
+                </div>
+                <div class="section-row">
+                    <span class="section-h">Quick Actions</span>
+                    <span class="section-link">View All</span>
+                </div>
+                <div class="qa-grid">
+                    <div class="qa-item" onclick="go('scan')"><span class="qa-icon">📷</span><span
+                            class="qa-label">Upload Crop Photo</span></div>
+                    <div class="qa-item"><span class="qa-icon">🧪</span><span class="qa-label">Test Soil</span></div>
+                    <div class="qa-item" onclick="go('drone')"><span class="qa-icon">🚁</span><span
+                            class="qa-label">Book Drone Spray</span></div>
+                    <div class="qa-item"><span class="qa-icon">🛒</span><span class="qa-label">Buy Inputs</span></div>
+                </div>
+                <div class="section-row"><span class="section-h">Your Progress</span></div>
+                <div class="progress-strip">
+                    <div class="prog-item">
+                        <span style="font-size:20px;">📊</span>
+                        <div>
+                            <div class="prog-label">Weekly Rank</div>
+                            <div class="prog-val">#12 in Jajpur</div>
+                        </div>
+                    </div>
+                    <div class="prog-divider"></div>
+                    <div class="prog-item" style="padding-left:16px;">
+                        <span style="font-size:20px;">🪙</span>
+                        <div>
+                            <div class="prog-label">Points Earned</div>
+                            <div class="prog-val">450</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="home-spacer"></div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active" onclick="go('home')"><span class="nav-icon">🏠</span>Home</div>
+                <div class="nav-item" onclick="go('score')"><span class="nav-icon">📊</span>Score</div>
+                <div class="nav-item">
+                    <div class="nav-center-btn">🌿</div><span
+                        style="font-size:10px;color:#2d7a3a;font-weight:700;">+</span>
+                </div>
+                <div class="nav-item" onclick="go('rewards')"><span class="nav-icon">🎁</span>Rewards</div>
+                <div class="nav-item" onclick="go('profile')"><span class="nav-icon">👤</span>Profile</div>
+            </div>
+        </div>
+
+        <!-- ===== 4. SCAN ===== -->
+        <div class="screen" id="s-scan">
+            <div style="background:#111;flex:1;display:flex;flex-direction:column;">
+                <div class="scan-hdr">
+                    <button class="back-circle" onclick="go('home')">‹</button>
+                    <div class="scan-title-block">
+                        <div class="scan-title">Scan Product QR</div>
+                        <div class="scan-sub">Point camera at the QR code on your biofertilizer pack</div>
+                    </div>
+                </div>
+                <div class="viewfinder-wrap">
+                    <div class="viewfinder">
+                        <svg width="130" height="130" viewBox="0 0 130 130">
+                            <rect x="8" y="8" width="44" height="44" fill="none" stroke="white" stroke-width="2.5"
+                                rx="4" />
+                            <rect x="78" y="8" width="44" height="44" fill="none" stroke="white" stroke-width="2.5"
+                                rx="4" />
+                            <rect x="8" y="78" width="44" height="44" fill="none" stroke="white" stroke-width="2.5"
+                                rx="4" />
+                            <rect x="18" y="18" width="24" height="24" fill="white" rx="2" />
+                            <rect x="88" y="18" width="24" height="24" fill="white" rx="2" />
+                            <rect x="18" y="88" width="24" height="24" fill="white" rx="2" />
+                            <rect x="60" y="12" width="8" height="8" fill="white" rx="1" />
+                            <rect x="60" y="24" width="8" height="8" fill="white" rx="1" />
+                            <rect x="12" y="60" width="8" height="8" fill="white" rx="1" />
+                            <rect x="24" y="60" width="8" height="8" fill="white" rx="1" />
+                            <rect x="60" y="60" width="8" height="8" fill="white" rx="1" />
+                            <rect x="74" y="60" width="8" height="8" fill="white" rx="1" />
+                            <rect x="60" y="74" width="8" height="8" fill="white" rx="1" />
+                            <rect x="88" y="60" width="8" height="8" fill="white" rx="1" />
+                            <rect x="100" y="74" width="8" height="8" fill="white" rx="1" />
+                            <rect x="74" y="74" width="8" height="8" fill="white" rx="1" />
+                        </svg>
+                        <div class="vf-corner tl"></div>
+                        <div class="vf-corner tr"></div>
+                        <div class="vf-corner bl"></div>
+                        <div class="vf-corner br"></div>
+                        <div class="scan-line"></div>
+                    </div>
+                </div>
+                <div class="product-pill">
+                    <span style="font-size:36px;">🧪</span>
+                    <div>
+                        <div style="color:rgba(255,255,255,0.5);font-size:12px;font-weight:600;">Product Detected!</div>
+                        <div class="product-pill-name">Nano Biofertilizer Pro</div>
+                        <div class="product-pill-sub">Batch: NBP2405 • 2kg</div>
+                    </div>
+                </div>
+                <div class="tell-card">
+                    <div class="tell-title">Tell Us More</div>
+                    <div class="tell-fields">
+                        <div class="tell-field">
+                            <div class="tell-label">Crop Type</div>
+                            <div class="tell-val">Paddy 🌾</div>
+                        </div>
+                        <div class="tell-field">
+                            <div class="tell-label">Area (acre)</div>
+                            <div class="tell-val">2.5</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scan-cta">
+                    <button class="btn-green" onclick="go('score')">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 5. SCORE DETAILS ===== -->
+        <div class="screen" id="s-score">
+            <div class="score-detail-scroll">
+                <div class="score-detail-hdr">
+                    <div class="back-row">
+                        <span onclick="go('home')">‹ Back</span>
+                        <h2>Your Soil Score</h2>
+                        <span style="opacity:0;">‹</span>
+                    </div>
+                    <div class="gauge-wrap">
+                        <div class="gauge-ring">
+                            <svg width="150" height="150" viewBox="0 0 150 150">
+                                <defs>
+                                    <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#f9c74f" />
+                                        <stop offset="100%" stop-color="#2d9a3e" />
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="75" cy="75" r="64" fill="none" stroke="#f0f0f0" stroke-width="11" />
+                                <circle cx="75" cy="75" r="64" fill="none" stroke="url(#gGrad)" stroke-width="11"
+                                    stroke-dasharray="286 116" stroke-linecap="round" transform="rotate(-90 75 75)" />
+                            </svg>
+                            <div class="gauge-inner">
+                                <div class="gauge-n">72</div>
+                                <div class="gauge-d">/100</div>
+                            </div>
+                        </div>
+                        <div class="gauge-status">
+                            <div class="g-dot"></div><span class="g-label">🌿 Improving</span>
+                        </div>
+                        <div class="g-date">Last tested: 3 days ago</div>
+                    </div>
+                </div>
+                <div class="breakdown-card">
+                    <div class="bd-hdr"><span class="bd-title">Score Breakdown</span><span class="bd-link">View
+                            Details</span></div>
+                    <div class="bd-row">
+                        <div class="bd-dot" style="background:#f9c74f;"></div>
+                        <span class="bd-name">Nitrogen</span>
+                        <div class="bd-bar">
+                            <div class="bd-fill" style="width:65%;background:#f9c74f;"></div>
+                        </div>
+                        <span class="bd-val" style="color:#b8860b;">65/100</span>
+                    </div>
+                    <div class="bd-row">
+                        <div class="bd-dot" style="background:#90be6d;"></div>
+                        <span class="bd-name">Organic Carbon</span>
+                        <div class="bd-bar">
+                            <div class="bd-fill" style="width:48%;background:#90be6d;"></div>
+                        </div>
+                        <span class="bd-val" style="color:#3a7a1a;">48/100</span>
+                    </div>
+                    <div class="bd-row">
+                        <div class="bd-dot" style="background:#43aa8b;"></div>
+                        <span class="bd-name">Microbial Activity</span>
+                        <div class="bd-bar">
+                            <div class="bd-fill" style="width:72%;background:#43aa8b;"></div>
+                        </div>
+                        <span class="bd-val" style="color:#0a5e47;">72/100</span>
+                    </div>
+                </div>
+                <div class="ai-box">
+                    <div class="ai-label">🤖 AI Recommendation</div>
+                    <div class="ai-text">Use 1.5kg Nano Biofertilizer Pro to increase your score by +12 in 10 days.
+                    </div>
+                    <button class="btn-green" onclick="go('scan')">Apply Now</button>
+                </div>
+                <div class="score-spacer"></div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="go('home')"><span class="nav-icon">🏠</span>Home</div>
+                <div class="nav-item active"><span class="nav-icon">📊</span>Score</div>
+                <div class="nav-item">
+                    <div class="nav-center-btn">🌿</div><span
+                        style="font-size:10px;color:#2d7a3a;font-weight:700;">+</span>
+                </div>
+                <div class="nav-item" onclick="go('rewards')"><span class="nav-icon">🎁</span>Rewards</div>
+                <div class="nav-item" onclick="go('profile')"><span class="nav-icon">👤</span>Profile</div>
+            </div>
+        </div>
+
+        <!-- ===== 6. LEADERBOARD ===== -->
+        <div class="screen" id="s-leaderboard">
+            <div class="lb-scroll">
+                <div class="lb-hdr">
+                    <div class="lb-top">
+                        <span style="font-size:22px;cursor:pointer;" onclick="go('home')">‹</span>
+                        <h2 class="lb-h2">Leaderboard</h2>
+                        <span style="font-size:20px;">⋮</span>
+                    </div>
+                    <div class="lb-tabs">
+                        <button class="lb-tab active">District</button>
+                        <button class="lb-tab">State</button>
+                        <button class="lb-tab">Friends</button>
+                    </div>
+                </div>
+                <div class="lb-sub">Top Soil Savers in Jajpur</div>
+                <div class="podium">
+                    <div class="podium-col">
+                        <div class="pod-avatar" style="width:52px;height:52px;background:#9e9e9e;">P.M.</div>
+                        <div class="pod-block" style="width:72px;height:62px;background:#cd7f32;">3</div>
+                        <div class="pod-name">Prakash M.</div>
+                        <div class="pod-score">Score 79</div>
+                    </div>
+                    <div class="podium-col">
+                        <div class="pod-avatar" style="width:64px;height:64px;background:#2d7a3a;font-size:16px;">
+                            <span class="pod-crown">👑</span>S.P.
+                        </div>
+                        <div class="pod-block" style="width:84px;height:96px;background:#f9c74f;">1</div>
+                        <div class="pod-name">Sita P.</div>
+                        <div class="pod-score">Score 82</div>
+                    </div>
+                    <div class="podium-col">
+                        <div class="pod-avatar" style="width:56px;height:56px;background:#616161;">R.S.</div>
+                        <div class="pod-block" style="width:76px;height:78px;background:#bdbdbd;">2</div>
+                        <div class="pod-name">Ramesh S.</div>
+                        <div class="pod-score">Score 88</div>
+                    </div>
+                </div>
+                <div class="lb-list">
+                    <div class="lb-row"><span class="lb-rank">4</span><span class="lb-name">Anil K.</span>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-bar-fill" style="width:93%;"></div>
+                        </div><span class="lb-pts">75</span>
+                    </div>
+                    <div class="lb-row"><span class="lb-rank">5</span><span class="lb-name">Bapi T.</span>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-bar-fill" style="width:90%;"></div>
+                        </div><span class="lb-pts">73</span>
+                    </div>
+                    <div class="lb-row me"><span class="lb-rank" style="color:#2d7a3a;">12</span><span class="lb-name"
+                            style="color:#2d7a3a;">You</span>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-bar-fill" style="width:89%;"></div>
+                        </div><span class="lb-pts" style="color:#2d7a3a;">72</span>
+                    </div>
+                    <div class="lb-row"><span class="lb-rank">13</span><span class="lb-name">Laxmi D.</span>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-bar-fill" style="width:87%;"></div>
+                        </div><span class="lb-pts">71</span>
+                    </div>
+                    <div class="lb-row"><span class="lb-rank">14</span><span class="lb-name">Gopal H.</span>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-bar-fill" style="width:83%;"></div>
+                        </div><span class="lb-pts">68</span>
+                    </div>
+                </div>
+                <div class="lb-cta">
+                    <span style="font-size:22px;">🏆</span>
+                    <span class="lb-cta-text">Climb the leaderboard to earn better rewards!</span>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="go('home')"><span class="nav-icon">🏠</span>Home</div>
+                <div class="nav-item" onclick="go('score')"><span class="nav-icon">📊</span>Score</div>
+                <div class="nav-item">
+                    <div class="nav-center-btn">🌿</div><span
+                        style="font-size:10px;color:#2d7a3a;font-weight:700;">+</span>
+                </div>
+                <div class="nav-item active"><span class="nav-icon">🎁</span>Rewards</div>
+                <div class="nav-item" onclick="go('profile')"><span class="nav-icon">👤</span>Profile</div>
+            </div>
+        </div>
+
+        <!-- ===== 7. REWARDS ===== -->
+        <div class="screen" id="s-rewards">
+            <div class="rewards-scroll">
+                <div class="rewards-hdr">
+                    <span style="font-size:22px;cursor:pointer;" onclick="go('home')">‹</span>
+                    <h2 class="rewards-h2">Rewards</h2>
+                    <span style="font-size:20px;">⋮</span>
+                </div>
+                <div class="pts-hero">
+                    <div>
+                        <div class="pts-label">Your Points</div>
+                        <div class="pts-val">450 <span style="font-size:28px;">🪙</span></div>
+                    </div>
+                    <span style="font-size:68px;">🎁</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px;">
+                    <span style="font-size:15px;font-weight:800;color:#1a1a1a;">Featured Rewards</span>
+                    <span style="font-size:13px;color:#2d7a3a;font-weight:700;cursor:pointer;">View All</span>
+                </div>
+                <div class="rewards-grid">
+                    <div class="rwd-card">
+                        <div class="rwd-badge" style="background:#edf7ef;color:#2d7a3a;">10% OFF</div>
+                        <div class="rwd-name">Biofertilizer</div>
+                        <div class="rwd-pts">🪙 200 pts</div>
+                    </div>
+                    <div class="rwd-card">
+                        <div class="rwd-badge" style="background:#fff3e0;color:#e65100;">₹100</div>
+                        <div class="rwd-name">UPI Cashback</div>
+                        <div class="rwd-pts">🪙 300 pts</div>
+                    </div>
+                    <div class="rwd-card">
+                        <div class="rwd-badge" style="background:#edf7ef;color:#2d7a3a;">Free Sample</div>
+                        <div class="rwd-name">1kg Pack</div>
+                        <div class="rwd-pts">🪙 250 pts</div>
+                    </div>
+                    <div class="rwd-card">
+                        <div class="rwd-badge" style="background:#e3f2fd;color:#1565c0;">Soil Test</div>
+                        <div class="rwd-name">Kit</div>
+                        <div class="rwd-pts">🪙 150 pts</div>
+                    </div>
+                </div>
+                <div class="how-card">
+                    <div class="how-h">How to Earn</div>
+                    <div class="how-row">
+                        <div class="how-item">
+                            <div class="how-icon-wrap">📷</div>
+                            <div class="how-label">Upload Photos</div>
+                            <div class="how-pts">+50</div>
+                        </div>
+                        <div class="how-item">
+                            <div class="how-icon-wrap">📈</div>
+                            <div class="how-label">Improve Score</div>
+                            <div class="how-pts">+100</div>
+                        </div>
+                        <div class="how-item">
+                            <div class="how-icon-wrap">👥</div>
+                            <div class="how-label">Refer a Friend</div>
+                            <div class="how-pts">+150</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="rewards-spacer"></div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="go('home')"><span class="nav-icon">🏠</span>Home</div>
+                <div class="nav-item" onclick="go('score')"><span class="nav-icon">📊</span>Score</div>
+                <div class="nav-item">
+                    <div class="nav-center-btn">🌿</div><span
+                        style="font-size:10px;color:#2d7a3a;font-weight:700;">+</span>
+                </div>
+                <div class="nav-item active"><span class="nav-icon">🎁</span>Rewards</div>
+                <div class="nav-item" onclick="go('profile')"><span class="nav-icon">👤</span>Profile</div>
+            </div>
+        </div>
+
+        <!-- ===== 8. PROGRESS ===== -->
+        <div class="screen" id="s-progress">
+            <div class="prog-scroll">
+                <div class="prog-hdr">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-size:22px;cursor:pointer;" onclick="go('home')">‹</span>
+                        <span style="font-size:14px;color:#555;cursor:pointer;" onclick="go('home')">Back</span>
+                        <span style="flex:1;text-align:center;font-size:17px;font-weight:800;">Your Progress</span>
+                    </div>
+                    <div class="prog-tabs">
+                        <div class="prog-tab active">Score Trend</div>
+                        <div class="prog-tab inactive">Crop Growth</div>
+                    </div>
+                </div>
+                <div class="time-filters">
+                    <div class="tf inactive">7D</div>
+                    <div class="tf inactive">1M</div>
+                    <div class="tf active">3M</div>
+                    <div class="tf inactive">6M</div>
+                    <div class="tf inactive">1Y</div>
+                </div>
+                <div class="chart-card">
+                    <svg viewBox="0 0 330 150" style="width:100%;height:150px;">
+                        <defs>
+                            <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2d7a3a" stop-opacity="0.22" />
+                                <stop offset="100%" stop-color="#2d7a3a" stop-opacity="0" />
+                            </linearGradient>
+                        </defs>
+                        <line x1="30" y1="10" x2="310" y2="10" stroke="#f5f5f5" stroke-width="1" />
+                        <line x1="30" y1="40" x2="310" y2="40" stroke="#f5f5f5" stroke-width="1" />
+                        <line x1="30" y1="70" x2="310" y2="70" stroke="#f5f5f5" stroke-width="1" />
+                        <line x1="30" y1="100" x2="310" y2="100" stroke="#f5f5f5" stroke-width="1" />
+                        <line x1="30" y1="130" x2="310" y2="130" stroke="#f5f5f5" stroke-width="1" />
+                        <text x="20" y="13" font-size="9" fill="#ccc" text-anchor="end">100</text>
+                        <text x="20" y="43" font-size="9" fill="#ccc" text-anchor="end">75</text>
+                        <text x="20" y="73" font-size="9" fill="#ccc" text-anchor="end">50</text>
+                        <text x="20" y="103" font-size="9" fill="#ccc" text-anchor="end">25</text>
+                        <path d="M 50 112 L 115 102 L 180 89 L 245 74 L 310 52 L 310 130 L 50 130 Z" fill="url(#cg)" />
+                        <polyline points="50,112 115,102 180,89 245,74 310,52" fill="none" stroke="#2d7a3a"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="50" cy="112" r="4.5" fill="white" stroke="#2d7a3a" stroke-width="2" />
+                        <circle cx="115" cy="102" r="4.5" fill="white" stroke="#2d7a3a" stroke-width="2" />
+                        <circle cx="180" cy="89" r="4.5" fill="white" stroke="#2d7a3a" stroke-width="2" />
+                        <circle cx="245" cy="74" r="4.5" fill="white" stroke="#2d7a3a" stroke-width="2" />
+                        <circle cx="310" cy="52" r="5.5" fill="#2d7a3a" />
+                        <text x="50" y="108" font-size="10" fill="#888" text-anchor="middle">45</text>
+                        <text x="115" y="98" font-size="10" fill="#888" text-anchor="middle">55</text>
+                        <text x="180" y="85" font-size="10" fill="#888" text-anchor="middle">62</text>
+                        <text x="245" y="70" font-size="10" fill="#888" text-anchor="middle">68</text>
+                        <text x="310" y="47" font-size="10" fill="#2d7a3a" font-weight="bold"
+                            text-anchor="middle">72</text>
+                        <text x="50" y="143" font-size="9" fill="#bbb" text-anchor="middle">Mar</text>
+                        <text x="115" y="143" font-size="9" fill="#bbb" text-anchor="middle">Apr</text>
+                        <text x="180" y="143" font-size="9" fill="#bbb" text-anchor="middle">May</text>
+                        <text x="245" y="143" font-size="9" fill="#bbb" text-anchor="middle">May</text>
+                        <text x="310" y="143" font-size="9" fill="#bbb" text-anchor="middle">Jun</text>
+                    </svg>
+                </div>
+                <div class="milestone-card">
+                    <div class="ms-hdr">
+                        <span class="ms-title">Milestones</span>
+                        <span class="ms-count">2/3</span>
+                    </div>
+                    <div class="ms-row">
+                        <div class="ms-check done">✓</div>
+                        <div class="ms-info">
+                            <div class="ms-name">Score 50+</div>
+                            <div class="ms-when">Achieved on 10 May</div>
+                        </div>
+                        <span>🪙</span>
+                    </div>
+                    <div class="ms-row">
+                        <div class="ms-check done">✓</div>
+                        <div class="ms-info">
+                            <div class="ms-name">Score 70+</div>
+                            <div class="ms-when">Achieved on 2 Jun</div>
+                        </div>
+                        <span>🪙</span>
+                    </div>
+                    <div class="ms-row">
+                        <div class="ms-check todo">○</div>
+                        <div class="ms-info">
+                            <div class="ms-name dim">Score 90+</div>
+                            <div class="ms-when">Reward: 500 pts</div>
+                        </div>
+                        <span>🔒</span>
+                    </div>
+                </div>
+                <div style="height:16px;"></div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="go('home')"><span class="nav-icon">🏠</span>Home</div>
+                <div class="nav-item active"><span class="nav-icon">📊</span>Score</div>
+                <div class="nav-item">
+                    <div class="nav-center-btn">🌿</div><span
+                        style="font-size:10px;color:#2d7a3a;font-weight:700;">+</span>
+                </div>
+                <div class="nav-item" onclick="go('rewards')"><span class="nav-icon">🎁</span>Rewards</div>
+                <div class="nav-item" onclick="go('profile')"><span class="nav-icon">👤</span>Profile</div>
+            </div>
+        </div>
+
+        <!-- ===== 9. DRONE ===== -->
+        <div class="screen" id="s-drone">
+            <div class="drone-scroll">
+                <div class="drone-map-wrap">
+                    <svg viewBox="0 0 390 210" preserveAspectRatio="xMidYMid slice">
+                        <rect width="390" height="210" fill="#2a5c35" />
+                        <rect width="390" height="210" fill="#3a7a45" opacity="0.5" />
+                        <!-- Field rows -->
+                        <line x1="0" y1="30" x2="390" y2="30" stroke="rgba(168,240,184,0.15)" stroke-width="1" />
+                        <line x1="0" y1="60" x2="390" y2="60" stroke="rgba(168,240,184,0.15)" stroke-width="1" />
+                        <line x1="0" y1="90" x2="390" y2="90" stroke="rgba(168,240,184,0.15)" stroke-width="1" />
+                        <line x1="0" y1="120" x2="390" y2="120" stroke="rgba(168,240,184,0.15)" stroke-width="1" />
+                        <line x1="0" y1="150" x2="390" y2="150" stroke="rgba(168,240,184,0.15)" stroke-width="1" />
+                        <line x1="0" y1="180" x2="390" y2="180" stroke="rgba(168,240,184,0.15)" stroke-width="1" />
+                        <!-- Field polygon -->
+                        <polygon points="60,30 330,20 360,185 40,175" fill="#4a9a55" opacity="0.7" />
+                        <polygon points="60,30 330,20 360,185 40,175" fill="none" stroke="#a8f0b8" stroke-width="2"
+                            stroke-dasharray="10,5" opacity="0.7" />
+                        <!-- Drone path -->
+                        <polyline points="80,40 320,35 340,165 55,160 80,40" fill="none" stroke="rgba(168,240,184,0.5)"
+                            stroke-width="1.5" stroke-dasharray="6,4" />
+                        <!-- Drone icon -->
+                        <circle cx="195" cy="102" r="10" fill="#a8f0b8" opacity="0.9" />
+                        <text x="195" y="106" font-size="10" fill="#2d7a3a" text-anchor="middle"
+                            font-weight="bold">🚁</text>
+                        <!-- Back button -->
+                        <rect x="14" y="50" width="36" height="36" rx="18" fill="rgba(0,0,0,0.4)" />
+                        <text x="32" y="73" font-size="18" fill="white" text-anchor="middle" style="cursor:pointer;"
+                            onclick="go('home')">‹</text>
+                        <text x="195" y="16" font-size="13" fill="white" font-weight="bold" text-anchor="middle">Book
+                            Drone Spray</text>
+                    </svg>
+                    <div class="field-tag">Field 2.9 acre</div>
+                </div>
+                <div class="drone-body">
+                    <div class="drone-title-row">
+                        <span class="drone-title">Spray Details</span>
+                        <span class="drone-change">Change</span>
+                    </div>
+                    <div class="product-row">
+                        <span style="font-size:38px;">🧪</span>
+                        <div class="product-row-info">
+                            <div class="prod-name">Nano Biofertilizer Pro</div>
+                            <div class="prod-amt">2L per acre</div>
+                        </div>
+                    </div>
+                    <div class="dt-label-sm">Preferred Date</div>
+                    <div class="dt-fields">
+                        <div class="dt-box">
+                            <div class="dt-lbl">📅 Date</div>
+                            <div class="dt-v">15 Jun 2024</div>
+                        </div>
+                        <div class="dt-box">
+                            <div class="dt-lbl">⏰ Time</div>
+                            <div class="dt-v">8:00 AM</div>
+                        </div>
+                    </div>
+                    <button class="btn-green" style="margin-bottom:10px;">Schedule Spray</button>
+                    <div class="confirm-note">You'll get confirmation shortly.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 10. PROFILE ===== -->
+        <div class="screen" id="s-profile">
+            <div class="profile-scroll">
+                <div class="profile-hdr">
+                    <div class="profile-top-row"><span style="font-size:22px;">⚙️</span></div>
+                    <div class="profile-main">
+                        <div class="profile-av">RK</div>
+                        <div class="profile-info">
+                            <div class="profile-name">Ramesh Kumar</div>
+                            <div class="profile-loc">Jajpur, Odisha</div>
+                            <div class="profile-badge">🌿 Soil Saver</div>
+                        </div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-n">72</div>
+                            <div class="stat-l">Soil Score</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-n">450</div>
+                            <div class="stat-l">Points</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-n">12</div>
+                            <div class="stat-l">Badges</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="menu-card">
+                    <div class="menu-row" onclick="go('progress')">
+                        <div class="menu-icon-box" style="background:#e8f5e9;">📈</div>
+                        <span class="menu-lbl">Score History</span><span class="menu-arr">›</span>
+                    </div>
+                    <div class="menu-row">
+                        <div class="menu-icon-box" style="background:#fff3e0;">🌾</div>
+                        <span class="menu-lbl">My Fields</span><span class="menu-arr">›</span>
+                    </div>
+                    <div class="menu-row" onclick="go('drone')">
+                        <div class="menu-icon-box" style="background:#e3f2fd;">🚁</div>
+                        <span class="menu-lbl">My Bookings</span><span class="menu-arr">›</span>
+                    </div>
+                    <div class="menu-row">
+                        <div class="menu-icon-box" style="background:#fce4ec;">🤝</div>
+                        <span class="menu-lbl">Refer &amp; Earn</span><span class="menu-arr">›</span>
+                    </div>
+                    <div class="menu-row">
+                        <div class="menu-icon-box" style="background:#f3e5f5;">❓</div>
+                        <span class="menu-lbl">Help &amp; Support</span><span class="menu-arr">›</span>
+                    </div>
+                    <div class="menu-row">
+                        <div class="menu-icon-box" style="background:#f5f5f5;">⚙️</div>
+                        <span class="menu-lbl">Settings</span><span class="menu-arr">›</span>
+                    </div>
+                </div>
+                <div class="profile-spacer"></div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item" onclick="go('home')"><span class="nav-icon">🏠</span>Home</div>
+                <div class="nav-item" onclick="go('score')"><span class="nav-icon">📊</span>Score</div>
+                <div class="nav-item">
+                    <div class="nav-center-btn">🌿</div><span
+                        style="font-size:10px;color:#2d7a3a;font-weight:700;">+</span>
+                </div>
+                <div class="nav-item" onclick="go('rewards')"><span class="nav-icon">🎁</span>Rewards</div>
+                <div class="nav-item active"><span class="nav-icon">👤</span>Profile</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const screenIds = {
+            onboarding: 's-onboarding', role: 's-role', home: 's-home',
+            scan: 's-scan', score: 's-score', leaderboard: 's-leaderboard',
+            rewards: 's-rewards', progress: 's-progress', drone: 's-drone', profile: 's-profile'
+        };
+        const navOrder = ['onboarding', 'role', 'home', 'scan', 'score', 'leaderboard', 'rewards', 'progress', 'drone', 'profile'];
+
+        function go(name) {
+            Object.values(screenIds).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('active');
+            });
+            const target = document.getElementById(screenIds[name]);
+            if (target) { target.classList.add('active'); target.scrollTop = 0; }
+
+            document.querySelectorAll('.snav-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', navOrder[i] === name);
+            });
+        }
+
+        function selRole(r) {
+            ['farmer', 'agri', 'dealer'].forEach(x => {
+                document.getElementById('rc-' + x).classList.toggle('sel', x === r);
+            });
+        }
+
+        function selLang(el) {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('sel'));
+            el.classList.add('sel');
+        }
+    </script>
+</body>
+
+</html>
